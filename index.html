@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Tri Sélectif de l'Olympe</title>
+    <style>
+        :root {
+            --primary: #d4af37;
+            --primary-dark: #aa8c2c;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --success: #27ae60;
+            --error: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0eafc, #cfdef3);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            box-sizing: border-box;
+            text-align: center;
+            border: 2px solid var(--primary);
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .word-card {
+            background: #fff8e7;
+            border: 2px dashed var(--primary);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .greek-word {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1a252f;
+            margin-bottom: 5px;
+        }
+
+        .translation {
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        .vases-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .vase-btn {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            color: var(--text-color);
+            padding: 15px;
+            text-align: left;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .vase-btn:hover {
+            border-color: var(--primary);
+            background: #fffdf5;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .rank-title {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            font-weight: bold;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏛️ Le Tri Sélectif de l'Olympe</h1>
+    <div class="subtitle">Révision des adjectifs en grec ancien</div>
+
+    <!-- ÉCRAN 1 : ACCUEIL -->
+    <div id="start-screen" class="screen active">
+        <p>Salutations, noble voyageur ! Hermès a besoin de toi pour ranger les adjectifs sacrés dans leurs vases respectifs.</p>
+        <p>Entre ton prénom pour commencer la quête :</p>
+        <input type="text" id="player-name" placeholder="Ton prénom..." autocomplete="off">
+        <br>
+        <button onclick="startGame()">Commencer l'épreuve</button>
+    </div>
+
+    <!-- ÉCRAN 2 : JEU -->
+    <div id="game-screen" class="screen">
+        <div class="status-bar">
+            <span id="display-name"></span>
+            <span id="display-progress">Question 1/5</span>
+            <span id="display-score">Score : 0</span>
+        </div>
+
+        <div class="word-card">
+            <div class="greek-word" id="current-word">--</div>
+            <div class="translation" id="current-translation">--</div>
+        </div>
+
+        <div class="vases-container" id="vases-options">
+            <button class="vase-btn" onclick="checkAnswer(1)">
+                <strong>Vase I :</strong> Type 1 (Modèle <em>νέος</em> — 1re/2e déclinaisons)
+            </button>
+            <button class="vase-btn" onclick="checkAnswer(2)">
+                <strong>Vase II :</strong> Type 2 (Modèles <em>ἀληθής / εὐδαίμων</em> — 3e décl. à 2 terminaisons)
+            </button>
+            <button class="vase-btn" onclick="checkAnswer(3)">
+                <strong>Vase III :</strong> Type 3 (Modèles <em>χαρίεις / ἡδύς / πᾶς</em> — 3e décl. à 3 terminaisons)
+            </button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">Question suivante ➔</button>
+    </div>
+
+    <!-- ÉCRAN 3 : FIN -->
+    <div id="end-screen" class="screen">
+        <h2>🏆 Fin de l'épreuve !</h2>
+        <p>Bravo <strong id="final-name"></strong> ! Voici ton bilan :</p>
+        <p style="font-size: 1.5rem; font-weight: bold;" id="final-score">0 / 50 points</p>
+        <div class="rank-title" id="final-rank">--</div>
+        <button onclick="restartGame()">Rejouer une partie</button>
+    </div>
+</div>
+
+<script>
+    const database = [
+        // TYPE 1
+        { word: "σοφός", type: 1, full: "σοφός, σοφή, σοφόν", trad: "Sage" },
+        { word: "δίκαιος", type: 1, full: "δίκαιος, δικαίᾱ, δίκαιον", trad: "Juste" },
+        { word: "μικρόν", type: 1, full: "μικρός, μικρᾱ, μικρόν", trad: "Petit (neutre)" },
+        { word: "καλή", type: 1, full: "καλός, καλή, καλόν", trad: "Belle (féminin)" },
+        { word: "ἄξιος", type: 1, full: "ἄξιος, ἀξίᾱ, ἄξιον", trad: "Digne" },
+        { word: "φίλη", type: 1, full: "φίλος, φίλη, φίλον", trad: "Chère, amie (féminin)" },
+
+        // TYPE 2
+        { word: "σαφής", type: 2, full: "σαφής, σαφής, σαφές", trad: "Clair, évident" },
+        { word: "εὐγενές", type: 2, full: "εὐγενής, εὐγενής, εὐγενές", trad: "Noble (neutre)" },
+        { word: "σώφρων", type: 2, full: "σώφρων, σώφρων, σῶφρον", trad: "Sensé, modéré" },
+        { word: "εὐδαίμων", type: 2, full: "εὐδαίμων, εὐδαίμων, εὔδαιμον", trad: "Heureux" },
+        { word: "ἄφρον", type: 2, full: "ἄφρων, ἄφρων, ἄφρον", trad: "Insensé (neutre)" },
+        { word: "ψευδής", type: 2, full: "ψευδής, ψευδής, ψευδές", trad: "Faux, menteur" },
+
+        // TYPE 3
+        { word: "πᾶσα", type: 3, full: "πᾶς, πᾶσα, πᾶν", trad: "Toute (féminin)" },
+        { word: "μέλας", type: 3, full: "μέλας, μέλαινα, μέλαν", trad: "Noir" },
+        { word: "ἡδύς", type: 3, full: "ἡδύς, ἡδεῖα, ἡδύ", trad: "Doux, agréable" },
+        { word: "βαρεῖα", type: 3, full: "βαρύς, βαρεῖα, βαρύ", trad: "Lourde (féminin)" },
+        { word: "ταχύ", type: 3, full: "ταχύς, ταχεῖα, ταχύ", trad: "Rapide (neutre)" },
+        { word: "ὀξύς", type: 3, full: "ὀξύς, ὀξεῖα, ὀξύ", trad: "Aigu, pointu" },
+        { word: "εὐρεῖα", type: 3, full: "εὐρύς, εὐρεῖα, εὐρύ", trad: "Large (féminin)" },
+        { word: "χαρίεις", type: 3, full: "χαρίεις, χαρίεσσα, χαρίεν", trad: "Gracieux" }
+    ];
+
+    let playerName = "";
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedQuestions = [];
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startGame() {
+        const input = document.getElementById('player-name').value.trim();
+        if (!input) {
+            alert("Merci d'entrer ton prénom !");
+            return;
+        }
+        playerName = input;
+        score = 0;
+        currentQuestion = 0;
+
+        // Sélectionner 5 questions aléatoires sans doublons
+        selectedQuestions = [...database].sort(() => 0.5 - Math.random()).slice(0, 5);
+
+        document.getElementById('display-name').innerText = `👤 ${playerName}`;
+        showScreen('game-screen');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const item = selectedQuestions[currentQuestion];
+        document.getElementById('display-progress').innerText = `Question ${currentQuestion + 1}/5`;
+        document.getElementById('display-score').innerText = `Score : ${score}`;
+        document.getElementById('current-word').innerText = item.word;
+        document.getElementById('current-translation').innerText = `Traduction : ${item.trad}`;
+
+        // Reset UI
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        enableButtons(true);
+    }
+
+    function enableButtons(enable) {
+        const buttons = document.querySelectorAll('.vase-btn');
+        buttons.forEach(btn => btn.disabled = !enable);
+    }
+
+    function checkAnswer(chosenType) {
+        enableButtons(false);
+        const item = selectedQuestions[currentQuestion];
+        const feedbackEl = document.getElementById('feedback');
+
+        if (chosenType === item.type) {
+            score += 10;
+            feedbackEl.className = "feedback correct";
+            feedbackEl.innerHTML = `⚡ <strong>Par Zeus ! C'est exact. (+10 pts)</strong><br>Formes complètes : <em>${item.full}</em>`;
+        } else {
+            feedbackEl.className = "feedback wrong";
+            feedbackEl.innerHTML = `💥 <strong>Par le trident de Poséidon !</strong><br>C'est un Type ${item.type}. Formes complètes : <em>${item.full}</em>`;
+        }
+
+        document.getElementById('display-score').innerText = `Score : ${score}`;
+        feedbackEl.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < 5) {
+            loadQuestion();
+        } else {
+            endGame();
+        }
+    }
+
+    function endGame() {
+        document.getElementById('final-name').innerText = playerName;
+        document.getElementById('final-score').innerText = `${score} / 50 points`;
+
+        let rank = "";
+        if (score === 50) {
+            rank = "👑 Demi-dieu de la Grammaire";
+        } else if (score >= 30) {
+            rank = "📜 Érudit d'Athènes";
+        } else {
+            rank = "🌿 Jeune Néo-Hellène (En apprentissage)";
+        }
+
+        document.getElementById('final-rank').innerText = rank;
+        showScreen('end-screen');
+    }
+
+    function restartGame() {
+        document.getElementById('player-name').value = "";
+        showScreen('start-screen');
+    }
+</script>
+
+</body>
+</html>
